@@ -1,0 +1,70 @@
+/* SOVA design tokens — editorial furniture palette */
+@theme {
+  --color-*: initial;
+
+  /* Core palette */
+  --color-ivory: #e9e3da;
+  --color-ivory-soft: #f3efe8;
+  --color-ivory-deep: #ddd5c8;
+  --color-ink: #111111;
+  --color-ink-2: #1a1917;
+  --color-ink-3: #24221f;
+  --color-charcoal: #25231f;
+  --color-terracotta: #a83227;
+  --color-terracotta-soft: #e58b72;
+  --color-clay: #a95b38; /* logo accent */
+  --color-olive: #6c7540;
+  --color-olive-soft: #b8c08a;
+  --color-olive-deep: #4b5129; /* olive text on ivory ≈ 7:1 */
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Text roles */
+  --color-muted: #5c574e;        /* on ivory ≈ 5.6:1 */
+  --color-muted-light: #aaa398;  /* on ink ≈ 7.6:1 */
+
+  /* Lines */
+  --color-line: rgb(17 17 17 / 0.12);
+  --color-line-strong: rgb(17 17 17 / 0.28);
+  --color-line-light: rgb(255 255 255 / 0.14);
+
+  /* Feedback */
+  --color-danger: #b3261e;
+  --color-danger-light: #f2a39b;
+  --color-success: #3f6b3a;
+
+  /* Fabric swatches (sampled from product photography) */
+  --color-swatch-terracotta: #af6843;
+  --color-swatch-oat: #ccc2b0;
+  --color-swatch-moss: #565745;
+  --color-swatch-slate: #827d71;
+  --color-swatch-umber: #644534;
+
+  /* Neon interactive accents (footer wordmark — warm monochrome glow) */
+  --color-neon-deep: #c2412d;
+  --color-neon-mid: #f06a4b;
+  --color-neon-bright: #ffb088;
+  --color-neon-core: #fff3e8;
+
+  /* Elevation */
+  --shadow-swatch: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 2px rgb(17 17 17 / 0.12), 0 8px 16px -8px rgb(17 17 17 / 0.45);
+  --shadow-swatch-hover: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 2px 4px rgb(17 17 17 / 0.12), 0 14px 22px -10px rgb(17 17 17 / 0.5);
+  --shadow-card: 0 1px 2px rgb(17 17 17 / 0.04), 0 18px 40px -20px rgb(17 17 17 / 0.28), 0 48px 90px -48px rgb(17 17 17 / 0.3);
+  --shadow-section: 0 1px 0 rgb(17 17 17 / 0.04), 0 4px 6px -2px rgb(17 17 17 / 0.03), 0 10px 15px -4px rgb(17 17 17 / 0.04), 0 20px 28px -8px rgb(17 17 17 / 0.05), 0 36px 48px -14px rgb(17 17 17 / 0.065), 0 56px 72px -20px rgb(17 17 17 / 0.08);
+  --shadow-notch-light: 0 1px 2px rgb(17 17 17 / 0.12), 0 8px 20px -8px rgb(17 17 17 / 0.35), 0 18px 36px -14px rgb(17 17 17 / 0.28);
+  --shadow-notch-dark: 0 1px 0 rgb(255 255 255 / 0.16), 0 0 24px -6px rgb(255 255 255 / 0.18), 0 12px 28px -6px rgb(0 0 0 / 0.85), 0 24px 48px -12px rgb(0 0 0 / 0.9);
+
+  --radius-card: 1.25rem;
+  --radius-panel: 2rem;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --breakpoint-xs: 26rem;
+}
+
+@theme inline {
+  --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+}
