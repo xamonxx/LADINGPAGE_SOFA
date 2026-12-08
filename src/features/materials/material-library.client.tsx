@@ -15,7 +15,7 @@ export function MaterialLibrary() {
   const [fabricId, setFabricId] = useSelection<FabricId>(FABRIC_PARAM, DEFAULT_FABRIC, isFabricId)
 
   return (
-    <Reveal stagger={0.08} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+    <Reveal stagger={0.08} duration={1.3} ease="power2.out" y={20} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
       {fabrics.map((fabric, index) => {
         const active = fabric.id === fabricId
         // Asymmetric rhythm: two wide cards, three narrow.
@@ -24,9 +24,11 @@ export function MaterialLibrary() {
           <article
             key={fabric.id}
             className={cn(
-              'group relative overflow-hidden rounded-[var(--radius-card)] bg-ivory-soft transition-shadow duration-500',
+              'group relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border transition-[transform,box-shadow,border-color,background-color] duration-700 ease-[var(--ease-out-soft)] hover:-translate-y-1',
               span,
-              active && 'shadow-[0_0_0_2px_var(--color-ink)]',
+              active
+                ? 'border-ink/40 bg-white shadow-[0px_0px_0px_1px_rgba(17,17,17,0.14),0px_4px_8px_-2px_rgba(17,17,17,0.08),0px_16px_32px_-8px_rgba(17,17,17,0.14)]'
+                : 'border-line bg-ivory-soft shadow-[0px_2px_3px_-1px_rgba(0,0,0,0.06),0px_1px_0px_0px_rgba(25,28,33,0.02),0px_0px_0px_1px_rgba(25,28,33,0.04)] hover:border-line-strong hover:shadow-[0px_0px_0px_1px_rgba(0,0,0,0.06),0px_1px_1px_-0.5px_rgba(0,0,0,0.06),0px_3px_3px_-1.5px_rgba(0,0,0,0.06),0px_6px_6px_-3px_rgba(0,0,0,0.06),0px_12px_12px_-6px_rgba(0,0,0,0.06),0px_24px_24px_-12px_rgba(0,0,0,0.06)]',
             )}
           >
             <div className={cn('relative overflow-hidden', index < 2 ? 'aspect-[16/10]' : 'aspect-[4/5] sm:aspect-[4/4.2]')}>
@@ -41,43 +43,69 @@ export function MaterialLibrary() {
                   sizes="100vw"
                   quality={85}
                   placeholder="blur"
-                  className="object-cover transition-transform duration-[1.4s] ease-[var(--ease-out-expo)] group-hover:scale-[1.12]"
+                  className="object-cover will-change-transform transition-transform duration-[1.8s] ease-[var(--ease-out-soft)] group-hover:scale-[1.06]"
                   style={{ objectPosition: fabric.macroFocus, transformOrigin: fabric.macroFocus }}
                 />
               </div>
-              <span className="absolute top-4 left-4 rounded-full bg-ivory-soft/90 px-3 py-1 text-[0.6875rem] font-medium tabular-nums backdrop-blur">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-linear-to-t from-ink/25 via-transparent to-transparent opacity-0 transition-opacity duration-700 ease-[var(--ease-out-soft)] group-hover:opacity-100"
+              />
+              <span className="absolute top-4 left-4 rounded-full border border-white/40 bg-ivory-soft/85 px-3 py-1 text-[0.6875rem] font-medium text-ink tabular-nums shadow-[0px_2px_3px_-1px_rgba(0,0,0,0.1)] backdrop-blur-md">
                 {fabric.code}
               </span>
-            </div>
-            <div className="flex items-start justify-between gap-4 p-5">
-              <div>
-                <h3 className="font-display text-xl font-semibold tracking-[-0.03em]">{fabric.name}</h3>
-                <p className="mt-1 text-sm text-muted">
-                  {fabric.weave} · {fabric.weight}
-                </p>
-                <ul className="mt-3 flex flex-wrap gap-1.5">
-                  {fabric.traits.map((trait) => (
-                    <li key={trait} className="rounded-full border border-line px-2.5 py-1 text-[0.6875rem] text-muted">
-                      {trait}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <button
-                type="button"
-                aria-pressed={active}
-                aria-label={active ? `${fabric.name} dipilih` : `Pilih ${fabric.name}`}
-                onClick={() => {
-                  setFabricId(fabric.id)
-                  track('fabric_change', { fabricId: fabric.id, origin: 'materials' })
-                }}
+              <span
+                aria-hidden={active ? undefined : true}
                 className={cn(
-                  'inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors duration-300',
-                  active ? 'border-ink bg-ink text-white' : 'border-line-strong hover:bg-ink hover:text-white',
+                  'pointer-events-none absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1 text-[0.6875rem] font-medium text-white shadow-[0px_2px_3px_-1px_rgba(0,0,0,0.2)] transition-[opacity,transform] duration-500 ease-[var(--ease-out-soft)]',
+                  active ? 'scale-100 opacity-100' : 'scale-95 opacity-0',
                 )}
               >
-                {active ? <CheckIcon size={16} /> : <span className={cn('h-4 w-4 rounded-full', fabric.swatchClass)} />}
-              </button>
+                <CheckIcon size={12} />
+                Dipilih
+              </span>
+            </div>
+            <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-[0.6875rem] font-medium tracking-[0.08em] text-muted uppercase">{fabric.tone}</p>
+                  <h3 className="mt-1 font-display text-xl font-semibold tracking-[-0.03em] text-ink">{fabric.name}</h3>
+                  <p className="mt-1 text-sm text-muted tabular-nums">
+                    {fabric.weave} · {fabric.weight}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  aria-pressed={active}
+                  aria-label={active ? `${fabric.name} dipilih` : `Pilih ${fabric.name}`}
+                  onClick={() => {
+                    setFabricId(fabric.id)
+                    track('fabric_change', { fabricId: fabric.id, origin: 'materials' })
+                  }}
+                  className={cn(
+                    'inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-[transform,background-color,border-color,color,box-shadow] duration-500 ease-[var(--ease-out-soft)] after:absolute after:inset-0 group-hover:scale-105 group-active:scale-95',
+                    active
+                      ? 'border-ink bg-ink text-white shadow-swatch'
+                      : 'border-line bg-ivory/70 hover:border-ink hover:bg-ink hover:text-white',
+                  )}
+                >
+                  {active ? (
+                    <CheckIcon size={16} />
+                  ) : (
+                    <span className={cn('h-5 w-5 rounded-full shadow-swatch', fabric.swatchClass)} />
+                  )}
+                </button>
+              </div>
+              <ul className="mt-4 flex flex-wrap gap-1.5 border-t border-line/70 pt-3.5">
+                {fabric.traits.map((trait) => (
+                  <li
+                    key={trait}
+                    className="rounded-full border border-line/60 bg-ivory/70 px-2.5 py-1 text-[0.6875rem] font-medium text-ink/80"
+                  >
+                    {trait}
+                  </li>
+                ))}
+              </ul>
             </div>
           </article>
         )
@@ -89,6 +117,7 @@ export function MaterialLibrary() {
 
 function StainProofCard() {
   const video = useRef<HTMLVideoElement>(null)
+  const hasAutoPlayed = useRef(false)
   const [playing, setPlaying] = useState(false)
   const liquid = getClaim('liquid-repellent-60s')
 
@@ -96,39 +125,69 @@ function StainProofCard() {
     const el = video.current
     if (!el) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduce) return
-    const io = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) el.play().then(() => setPlaying(true)).catch(() => setPlaying(false))
-      else {
-        el.pause()
-        setPlaying(false)
-      }
-    }, { threshold: 0.4 })
+    const hoverCapable = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          if (!hoverCapable && !reduce && !hasAutoPlayed.current) {
+            hasAutoPlayed.current = true
+            el.play().then(() => setPlaying(true)).catch(() => setPlaying(false))
+          }
+        } else if (!el.paused) {
+          el.pause()
+          setPlaying(false)
+        }
+      },
+      { threshold: 0.4 },
+    )
     io.observe(el)
     return () => io.disconnect()
   }, [])
 
+  function handleMouseEnter() {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    const el = video.current
+    if (!el) return
+    if (el.ended) el.currentTime = 0
+    el.play().then(() => setPlaying(true)).catch(() => setPlaying(false))
+  }
+
+  function handleMouseLeave() {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    const el = video.current
+    if (!el) return
+    el.pause()
+    setPlaying(false)
+  }
+
   function toggle() {
     const el = video.current
     if (!el) return
-    if (el.paused) el.play().then(() => setPlaying(true)).catch(() => undefined)
-    else {
+    if (el.paused || el.ended) {
+      if (el.ended) el.currentTime = 0
+      el.play().then(() => setPlaying(true)).catch(() => undefined)
+    } else {
       el.pause()
       setPlaying(false)
     }
   }
 
   return (
-    <article className="relative overflow-hidden rounded-[var(--radius-card)] bg-ink text-white sm:col-span-2 lg:col-span-6">
+    <article
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      className="relative overflow-hidden rounded-[var(--radius-card)] border border-white/10 bg-ink text-white shadow-[0px_0px_0px_1px_rgba(0,0,0,0.06),0px_1px_1px_-0.5px_rgba(0,0,0,0.06),0px_3px_3px_-1.5px_rgba(0,0,0,0.06),_0px_6px_6px_-3px_rgba(0,0,0,0.06),0px_12px_12px_-6px_rgba(0,0,0,0.06),0px_24px_24px_-12px_rgba(0,0,0,0.06)] sm:col-span-2 lg:col-span-6"
+    >
       <div className="grid lg:grid-cols-12">
         <div className="relative aspect-video lg:col-span-7">
           <video
             ref={video}
             muted
-            loop
             playsInline
             preload="none"
             poster="/videos/stain-demo-poster.jpg"
+            onEnded={() => setPlaying(false)}
             className="absolute inset-0 h-full w-full object-cover"
             aria-label="Demonstrasi cairan yang tertahan di permukaan kain SOVA"
           >

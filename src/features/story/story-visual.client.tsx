@@ -2,9 +2,10 @@
 
 import Image from 'next/image'
 import { useRef, useState } from 'react'
-import { DEFAULT_FABRIC, FABRIC_PARAM, fabrics, getFabric, isFabricId, productLine, type FabricId } from '@/content/catalog'
+import { DEFAULT_FABRIC, FABRIC_IDS, FABRIC_PARAM, fabrics, getFabric, isFabricId, productLine, type FabricId } from '@/content/catalog'
+import { track } from '@/shared/lib/analytics'
 import { cn } from '@/shared/lib/cn'
-import { useSelection } from '@/shared/lib/selection-store'
+import { useSelection, useSelectionShortcuts } from '@/shared/lib/selection-store'
 import { gsap, motionQuery, Reveal, useGSAP } from '@/shared/motion'
 
 /**
@@ -13,7 +14,10 @@ import { gsap, motionQuery, Reveal, useGSAP } from '@/shared/motion'
  * new render crossfades in once it has loaded so the swap never flashes a blur.
  */
 export function StoryVisual() {
-  const [fabricId] = useSelection<FabricId>(FABRIC_PARAM, DEFAULT_FABRIC, isFabricId)
+  const [fabricId, setFabricId] = useSelection<FabricId>(FABRIC_PARAM, DEFAULT_FABRIC, isFabricId)
+  useSelectionShortcuts(FABRIC_PARAM, FABRIC_IDS, DEFAULT_FABRIC, isFabricId, (next) => {
+    track('fabric_change', { fabricId: next, origin: 'keyboard' })
+  })
   const [mounted, setMounted] = useState<FabricId[]>([fabricId])
   const [loaded, setLoaded] = useState<FabricId[]>([fabricId])
   const [shown, setShown] = useState<FabricId>(fabricId)
@@ -71,7 +75,7 @@ export function StoryVisual() {
           }}
         />
       ))}
-      <div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden pt-4 pb-12 sm:aspect-[16/9] sm:pt-6 sm:pb-14 lg:absolute lg:inset-0 lg:aspect-auto lg:h-auto lg:py-12">
+      <div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden pt-4 pb-24 sm:aspect-[16/9] sm:pt-6 sm:pb-20 lg:absolute lg:inset-0 lg:aspect-auto lg:h-auto lg:py-12">
         <Reveal
           y={24}
           duration={1.8}
@@ -107,17 +111,50 @@ export function StoryVisual() {
       </div>
       <Reveal
         y={12}
-        delay={0.35}
-        duration={1.3}
+        delay={0.25}
+        duration={1.1}
         ease="power2.out"
-        start="top 82%"
-        className="absolute bottom-3 left-4 sm:bottom-5 sm:left-6 lg:bottom-6 lg:left-8"
+        start="top 96%"
+        className="absolute inset-x-4 bottom-3 flex flex-wrap items-center justify-between gap-2 sm:inset-x-6 sm:bottom-5 lg:inset-x-8 lg:bottom-6"
       >
         <div
           aria-live="polite"
           className="rounded-full bg-ivory-soft/90 px-3.5 py-1.5 text-xs font-medium backdrop-blur sm:px-4 sm:py-2"
         >
           {productLine.fullName} · {fabric.name}
+        </div>
+
+        <div
+          role="group"
+          aria-label="Pilih warna kain pada pratinjau sofa"
+          className="flex items-center gap-0.5 rounded-full bg-ivory-soft/80 px-1.5 py-0.5 backdrop-blur sm:gap-1 sm:px-2"
+        >
+          {fabrics.map((item) => {
+            const active = item.id === fabricId
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={active}
+                aria-label={item.name}
+                onClick={() => {
+                  if (item.id === fabricId) return
+                  setFabricId(item.id)
+                  track('fabric_change', { fabricId: item.id, origin: 'story' })
+                }}
+                className="group/swatch inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full"
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'h-7 w-7 rounded-full shadow-swatch ring-offset-[3px] ring-offset-ivory-soft transition-[transform,box-shadow] duration-300 ease-[var(--ease-out-expo)] group-hover/swatch:scale-115 group-hover/swatch:shadow-swatch-hover group-active/swatch:scale-95 sm:h-8 sm:w-8',
+                    item.swatchClass,
+                    active && 'ring-2 ring-ink',
+                  )}
+                />
+              </button>
+            )
+          })}
         </div>
       </Reveal>
     </div>

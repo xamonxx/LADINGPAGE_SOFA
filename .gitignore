@@ -33,3 +33,5 @@ coverage/
 # Backups
 backups/
 _archive/
+
+.vercel

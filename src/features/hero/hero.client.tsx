@@ -2,10 +2,10 @@
 
 import Image from 'next/image'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { DEFAULT_FABRIC, FABRIC_PARAM, fabrics, getFabric, isFabricId, type FabricId } from '@/content/catalog'
+import { DEFAULT_FABRIC, FABRIC_IDS, FABRIC_PARAM, fabrics, getFabric, isFabricId, type FabricId } from '@/content/catalog'
 import { track } from '@/shared/lib/analytics'
 import { cn } from '@/shared/lib/cn'
-import { useSelection } from '@/shared/lib/selection-store'
+import { useSelection, useSelectionShortcuts } from '@/shared/lib/selection-store'
 import { gsap, motionQuery, useGSAP } from '@/shared/motion'
 import { SofaViewer, useSaveData, useWebGLSupport } from '@/shared/three'
 import { Button } from '@/shared/ui'
@@ -17,6 +17,9 @@ export function Hero() {
   const root = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const [fabricId, setFabricId] = useSelection<FabricId>(FABRIC_PARAM, DEFAULT_FABRIC, isFabricId)
+  useSelectionShortcuts(FABRIC_PARAM, FABRIC_IDS, DEFAULT_FABRIC, isFabricId, (next) => {
+    track('fabric_change', { fabricId: next, origin: 'keyboard' })
+  })
   const fabric = getFabric(fabricId)
   const webgl = useWebGLSupport()
   const saveData = useSaveData()
@@ -190,7 +193,7 @@ export function Hero() {
                   <span
                     aria-hidden="true"
                     className={cn(
-                      'h-8 w-8 rounded-full shadow-swatch ring-offset-[3px] ring-offset-ivory transition-[transform,box-shadow] duration-300 group-hover/swatch:-translate-y-0.5 group-hover/swatch:shadow-swatch-hover',
+                      'h-8 w-8 rounded-full shadow-swatch ring-offset-[3px] ring-offset-ivory transition-[transform,box-shadow] duration-300 ease-[var(--ease-out-expo)] group-hover/swatch:scale-115 group-hover/swatch:shadow-swatch-hover group-active/swatch:scale-95',
                       item.swatchClass,
                       active && 'ring-2 ring-ink',
                     )}
@@ -201,6 +204,7 @@ export function Hero() {
           </div>
           <p className="text-xs text-muted">
             <span className="font-semibold text-ink">{fabric.name}</span> · {use3d ? 'pratinjau 3D' : 'foto produk'}
+            <span className="hidden text-muted/75 lg:inline"> · ← →</span>
           </p>
         </div>
       </div>
